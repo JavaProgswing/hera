@@ -1,0 +1,37 @@
+# Fixed protocol shared by every run (playbook Section 5.2). Run configs override only what they change.
+seed: 42
+cache_dir: D:/Datasets/BraTS2021/HERA-cache
+split: data/split.json
+out_dir: runs/base
+
+data:
+  patch: [128, 128, 128]
+  pos_fraction: 0.8
+  augment: true
+  workers: 2
+
+model:
+  name: segresnet
+  init_filters: 16
+  dropout: 0.1
+  out_channels: 4
+
+optim:
+  lr: 1.0e-4
+  weight_decay: 1.0e-5
+  min_lr: 1.0e-6
+  grad_clip: 1.0
+
+train:
+  batch_size: 2
+  amp: true
+  epochs: 50
+  max_steps: null
+  steps_per_epoch: null      # null = one pass over the 875 training cases
+  patience: 20
+  log_every: 50
+
+eval:
+  roi: [128, 128, 128]
+  overlap: 0.5
+  val_cases: 20              # fixed first 20 validation cases each epoch

@@ -1,0 +1,22 @@
+# Day 4 gate: R0 must overfit 8 training cases in 300 steps (mean WT/TC/ET Dice > 0.85).
+base: r0.yaml
+run: r0_overfit
+out_dir: runs/r0_overfit
+
+data:
+  augment: false
+
+model:
+  dropout: 0.0
+
+optim:
+  lr: 1.0e-3                 # higher than the 1e-4 of the real run: only 300 steps
+
+train:
+  batch_size: 1              # batch 2 needs about 6.4 GB of system memory, batch 1 about 5.0 GB
+  max_steps: 300
+  log_every: 50
+
+eval:
+  val_cases: 8
+  threshold: 0.85

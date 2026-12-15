@@ -1,8 +1,8 @@
 # BraTS · Day 2 report
 
-**15 December 2026** · Personal hours to be entered by the intern · CPU preprocessing took 355.27 seconds · No GPU training
+**15 December 2026** · Hours worked: ___ (enter actual) · CPU: in-memory pass 355.27 s, persistent cache 845.73 s · GPU: 0 h
 
-**Status · Full preprocessing pass complete. Persistent cache pending.** All 1,251 cases passed the in-memory transformation and tumour-count checks. Three cases were saved and reloaded. No model was trained or evaluated.
+**Status · Day 2 gate met. Cache complete, split frozen, EDA numbers below.** All 1,251 cases passed the transformation and tumour-count checks. The persistent cache on D holds 1,251 cases (2,502 arrays, 34.221 GiB including metadata); scripts/cache_check.py matched every label count against the audit CSV (reports/cache-receipt.json). No model was trained or evaluated.
 
 ## Work completed
 
@@ -49,6 +49,6 @@ Rows refer to the local reports/figures/qa-12.png. Individual identifiers and sc
 
 ## Blockers and next three steps
 
-1. Persist the full cache on D using Cache-BraTS.cmd in the local project. The calculated image and label payload is 34.22 GiB before metadata. C has under 1 GiB available and this session cannot write to D. Confirm 2,502 arrays in reports/cache-receipt.json when the job finishes.
-2. Finish Conda, MONAI and SimpleITK setup in the same environment. SimpleITK 2.5.5 was verified separately inside Slicer. Claude Code is signed out. Codex implemented the scripts. No Claude prompts were run or recorded.
+1. Done: the project moved to D:\Puvima Internship\hera and the persistent cache was written to D:\Datasets\BraTS2021\HERA-cache and verified (2,502 arrays). The first verification attempt ran out of system RAM while another job was running; a sequential rerun passed.
+2. MONAI 1.6.2 and SimpleITK are now installed in the system Python 3.12 (Conda still not set up). Codex implemented the Day 1–2 scripts; Claude Code finished the cache run and the Day 3 code.
 3. Confirm training hardware with the lead, then exercise the training loader and unit-test metrics on synthetic masks. Keep the test set sealed for evaluation until Day 14.

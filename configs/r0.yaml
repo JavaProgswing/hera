@@ -1,0 +1,19 @@
+# R0: SegGuidedNet backbone, 4-class softmax, Dice + cross-entropy.
+# PROPOSAL for a 6 GB GPU: patch 96^3 instead of 128^3 (reports/benchmark_r0.csv). The same patch
+# must then be used for R1-R6. Agree this and the parameter count with the lead before training.
+base: base.yaml
+run: r0
+out_dir: runs/r0
+
+data:
+  patch: [96, 96, 96]
+  workers: 0                 # Windows: every worker reserves extra system memory
+
+model:
+  name: resunet3d
+  widths: [32, 64, 128, 256]
+  bottleneck: 320
+  dropout: 0.1
+
+eval:
+  roi: [96, 96, 96]

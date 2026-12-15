@@ -1,0 +1,37 @@
+# Day 3 smoke test: MONAI SegResNet overfits 4 cached training cases.
+run: smoke
+seed: 42
+cache_dir: D:/Datasets/BraTS2021/HERA-cache
+split: data/split.json
+out_dir: runs/smoke
+
+data:
+  patch: [128, 128, 128]
+  pos_fraction: 0.8          # tumour-centred crops (playbook: p = 0.8)
+  augment: false             # overfit test measures fitting, not generalisation
+  workers: 0                 # Windows: each worker reserves ~1-2 GB commit for torch DLLs
+
+model:
+  name: segresnet
+  init_filters: 16
+  dropout: 0.0
+  out_channels: 4            # bg, NCR, ED, ET (internal 0..3)
+
+optim:
+  lr: 1.0e-3                 # higher than the reference 1e-4 so 200 steps can overfit
+  weight_decay: 1.0e-5
+  min_lr: 1.0e-6
+  grad_clip: 1.0
+
+train:
+  batch_size: 1
+  amp: true
+  epochs: 1
+  max_steps: 200
+  log_every: 25
+
+eval:
+  roi: [128, 128, 128]
+  overlap: 0.5
+  val_cases: 4
+  threshold: 0.8             # mean Dice over WT/TC/ET required to pass
