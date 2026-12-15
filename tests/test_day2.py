@@ -25,3 +25,32 @@ def test_mask_and_reload(tmp_path):
         transform([y]*4,x)
     with pytest.raises(ValueError):
         transform([np.zeros_like(x)]*4,y)
+
+
+def test_cache_inventory(tmp_path):
+    from scripts.cache_check import check
+    key='BraTS2021_99999'
+    rows={key:dict(voxels_1=0,voxels_2=0,voxels_4=1)}
+    y=np.zeros((3,3,3),dtype='uint8')
+    y[0,0,0]=3
+    x=np.zeros((4,3,3,3),dtype='float16')
+    save(tmp_path,key,x,y,dict(crop_zyx=list(y.shape)))
+    receipt=check(tmp_path,rows)
+    assert receipt['cases']==1 and receipt['arrays']==2
+    assert receipt['bytes_including_metadata']==sum(p.stat().st_size for p in tmp_path.iterdir())
+    rows[key]['voxels_4']=2
+    with pytest.raises(ValueError):
+        check(tmp_path,rows)
+    with pytest.raises(ValueError):
+        check(tmp_path,{})
+
+
+def test_padding_preserves_coordinates():
+    from src.patches import pad_for_patch
+    mask=np.arange(30,dtype=np.uint8).reshape(2,5,3)
+    x=np.stack([mask]*4)
+    im,y,back=pad_for_patch(x,mask,(5,4,3))
+    assert im.shape==(4,5,5,3) and y.shape==(5,5,3)
+    np.testing.assert_array_equal(mask,y[back])
+    np.testing.assert_array_equal(x,im[(slice(None),)+back])
+    assert y.sum()==mask.sum()

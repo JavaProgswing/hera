@@ -1,4 +1,20 @@
-# HERA-Net · Day 1
+# HERA-Net · Days 1 and 2
+
+## Day 2 · Local workflow
+
+Open Day2-EDA.ipynb for the executed analysis and reports/reading-sheet.md for the paper review. The CSV represents complete raw volumes, including zeros. The montage and reload plots remain local under reports/figures. Inspect the QA montage before any training.
+
+1. The read-only data/split.json is already committed. Keep the same subject assignments. Run scripts/split.py only on a fresh copy without that manifest and with a verified data_audit.csv. Never replace an existing split. On a fresh clone restore read-only mode using (Get-Item data/split.json).IsReadOnly = $true in PowerShell.
+2. Run python scripts/preprocess.py D:\Datasets\BraTS2021\BraTS2021_Training_Data.tar for the in-memory pass. It checks all subjects, retains three array pairs in data/cache and exports one axial slice from each of 12 randomly sampled training subjects. Run python scripts/visual_qa.py to plot them. This is already done locally.
+3. For a persistent cache double-click Cache-BraTS.cmd from the local hera folder. The launcher uses the working Python on PATH and writes the arrays to D:\Datasets\BraTS2021\HERA-cache. Follow logs/cache.log. If it stops, read that log before retrying. Existing cache folders are checked and never replaced. A partial folder needs a fresh empty destination and a new run. No account, CUDA or Claude login is needed for preprocessing.
+4. A successful run writes reports/cache-receipt.json. Recheck independently with python scripts/cache_check.py D:\Datasets\BraTS2021\HERA-cache. To run manually, pass --cache followed by a new directory to the preprocessing command in step 2. Only run one preprocessing job at a time.
+
+Each case has an image array (4,Z,Y,X) in T1, T1ce, T2, FLAIR order, an aligned uint8 label array (Z,Y,X) and a JSON sidecar containing crop origin, original dimensions, affine in XYZ order and per-channel statistics. Cache values use ET index 3. Restore raw code 4 before export. For placement back into the full volume insert the cropped mask at origin_zyx, transpose ZYX back to XYZ and reuse affine_xyz.
+
+Portable copies omit case identifiers, split assignments, scan-derived views and the per-case CSV. The included executed notebook still displays aggregate charts. On a new workstation audit the original archive before rerunning the notebook.
+
+## Day 1
+
 
 Start in the hera directory. Read [the five-line summary and MRI guide](reports/study-notes.md) and [the daily report](reports/daily/day01.md). This is a preparation workspace. No model has been trained or evaluated.
 
@@ -19,7 +35,7 @@ $env:HERA_CASE = 'BraTS2021_00000'
 & 'D:\Slicer\Slicer.exe' --python-script "$PWD\scripts\open_slicer.py"
 ~~~
 
-Use BraTS2021_00002 and BraTS2021_01433 for the other sessions. The Slicer launcher has not been tested in Slicer.
+Use BraTS2021_00002 and BraTS2021_01433 for the other sessions. The separate headless check in scripts/slicer_qa.py loaded all three cases in 3D Slicer 5.12.4 and verified their geometry and labels.
 
 ## Finish the environment
 

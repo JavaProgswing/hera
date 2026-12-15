@@ -13,3 +13,7 @@ pytest
 streamlit
 statsmodels
 scikit-learn
+nbformat
+nbclient
+ipykernel
+matplotlib-inline
