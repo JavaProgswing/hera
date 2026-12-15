@@ -1,0 +1,6 @@
+*.py text eol=lf
+*.md text eol=lf
+*.ipynb text eol=lf
+*.cmd text eol=crlf
+requirements.txt text eol=lf
+data/split.json -text
