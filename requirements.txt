@@ -1,0 +1,15 @@
+monai
+nibabel
+SimpleITK
+numpy
+scipy
+scikit-image
+pandas
+matplotlib
+tensorboard
+pyyaml
+tqdm
+pytest
+streamlit
+statsmodels
+scikit-learn

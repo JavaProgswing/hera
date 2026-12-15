@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BraTS · Axial review</title>
+<style>
+*{box-sizing:border-box}body{background:#11161c;color:#f2f4f7;font:16px system-ui;max-width:1450px;margin:auto;padding:3vw}
+h1{font-weight:580;letter-spacing:-1px;margin:0 0 24px}header,aside,footer{display:flex;align-items:center;flex-wrap:wrap;gap:18px;margin:16px 0}
+select,button{font:inherit;color:inherit;padding:8px 12px;background:#222d38;border:1px solid #465362;border-radius:7px}
+main{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}canvas{width:100%;display:block;background:black;border-radius:8px}
+figure{margin:0}figcaption{margin:8px 0;font-weight:600}input{accent-color:#7bd7e0;vertical-align:middle}input[type=range]{flex:1;min-width:150px}
+aside{font-variant-numeric:tabular-nums}p,footer{color:#acbac9;line-height:1.6}small{color:#acbac9}b{color:#f6f8fb}
+@media(max-width:850px){main{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<h1>BraTS 2021 <small> / Axial review</small></h1>
+<header><select aria-label="Case" id="cases"></select><label><input id="mask" type="checkbox" checked> Show labels</label><button id="jump">Largest tumour slice</button></header>
+<main></main><header><span id="index" aria-live="polite">Loading…</span><input id="slice" aria-label="Axial slice" type="range" min="0" max="154"><span>Left → Right · RAS</span></header>
+<aside></aside>
+<p id="guide"></p>
+<footer>Colours show expert annotations. Counts cover the entire volume. Each MRI has its own display range. Research preview only.</footer>
+<script>
+const volumes=__DATA__;
+const q=s=>document.querySelector(s), picker=q('#cases'), slider=q('#slice'), mask=q('#mask');
+const keys=['t1','t1ce','t2','flair'],colors={1:[240,138,103],2:[53,212,186],4:[255,214,95]};
+for(const key of Object.keys(volumes))picker.add(new Option(key,key));
+const boxes=['T1','T1ce','T2','FLAIR'].map(t=>{
+ const box=document.createElement('figure');box.innerHTML='<figcaption>'+t+'</figcaption><canvas width="240" height="240"></canvas>';
+ q('main').append(box);return box.lastChild.getContext('2d')
+});
+let current, data, version=0;
+async function decode(s){
+ const raw=Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+ const stream=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate'));
+ return new Uint8Array(await new Response(stream).arrayBuffer())
+}
+async function loadCase(){
+ const n=++version, item=volumes[picker.value];data=null;q('#index').textContent='Loading…';q('main').style.visibility='hidden';q('aside').textContent='';q('#guide').textContent='';
+ const arrays=await Promise.all([...keys,'seg'].map(k=>decode(item[k])));
+ if(version!==n)return;
+ current=item;data=arrays;slider.value=item.start;
+ q('aside').innerHTML=['1 · NCR','2 · ED','4 · ET'].map((label,i)=>'<span style="color:rgb('+colors[[1,2,4][i]]+')">'+label+' &nbsp;<b>'+item.counts[i].toLocaleString()+'</b></span>').join('')+'<small>voxels</small>';
+ q('#guide').textContent=['Turn the overlay off. Compare T1 with T1ce to find the bright enhancing rim.','Compare the extent of the bright FLAIR region with the smaller enhancing region on T1ce.','This mask contains no label 4 anywhere. Check how much of the core is still visible without enhancement.'][picker.selectedIndex];
+ q('main').style.visibility='visible';draw()
+}
+function draw(){
+ if(!data)return;
+ const z=Number(slider.value);q('#index').textContent='Slice '+(z+1)+' / 155';
+ boxes.forEach((ctx,m)=>{
+ const out=ctx.createImageData(240,240);
+ for(let i=0;i<57600;i++){
+ const j=z*57600+i,v=data[m][j],c=mask.checked&&colors[data[4][j]];
+ for(let k=0;k<3;k++)out.data[4*i+k]=c?v*.47+c[k]*.53:v;
+ out.data[i*4+3]=255
+ }
+ ctx.putImageData(out,0,0)
+ })
+}
+picker.onchange=loadCase;slider.oninput=mask.onchange=draw;q('#jump').onclick=()=>{if(data){slider.value=current.start;draw()}};
+loadCase().catch(()=>q('#index').textContent='Open this file in a recent Chrome or Edge browser.');
+</script></html>

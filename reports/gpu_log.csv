@@ -1,0 +1,2 @@
+date,gpu,torch,cuda,shape,out_channels,kernel,amp,warmup,iterations,mean_sec,median_sec,peak_allocated_MiB,peak_reserved_MiB,loop_sec,gpu_hours
+2026-12-15,NVIDIA GeForce RTX 3050 6GB Laptop GPU,2.11.0+cu128,12.8,2x4x128x128x128,8,3,fp16,3,15,0.048755,0.048777,800.01,1030.0,1.3494,0.00037484
